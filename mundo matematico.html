@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Mundo Matemático</title>
+
+<style>
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Arial Rounded MT Bold', Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-image: url("final.avif");
+    background-size: cover;
+    background-position: center;
+}
+
+/* TARJETA CENTRAL */
+.contenedor {
+    background: rgba(255, 255, 255, 0.95);
+    width: 90%;
+    max-width: 500px;
+    border-radius: 30px;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.35);
+}
+
+/* TITULO */
+h1 {
+    color: #FF8C00;
+    margin-bottom: 10px;
+}
+
+/* ESTADO */
+#estado {
+    background: #caf0f8;
+    padding: 12px;
+    border-radius: 18px;
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+/* CONTADOR */
+#contador {
+    display: flex;
+    justify-content: space-around;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.correctas { color: #2d6a4f; }
+.incorrectas { color: #c1121f; }
+
+/* PREGUNTA */
+#pregunta {
+    font-size: 28px;
+    color: #023e8a;
+    margin: 20px 0;
+    font-weight: bold;
+}
+
+/* OPCIONES */
+.opciones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+/* BOTONES LITERALES */
+.opcion {
+    padding: 18px;
+    font-size: 22px;
+    border-radius: 22px;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(145deg, #ffffff, #e3f2fd);
+    box-shadow: 0 8px 0 #90dbf4;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* EFECTO LEVANTARSE */
+.opcion:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 0 #48cae4;
+}
+
+/* FEEDBACK */
+.correcto {
+    background: linear-gradient(145deg, #2d6a4f, #40916c) !important;
+    color: white;
+    box-shadow: 0 10px 0 #1b4332 !important;
+}
+
+.incorrecto {
+    background: linear-gradient(145deg, #ffccd5, #ffb3c1) !important;
+}
+
+/* BOTÓN COMENZAR */
+.btn-comenzar {
+    margin-top: 18px;
+    padding: 12px 30px;
+    font-size: 20px;
+    border-radius: 25px;
+    border: none;
+    background: linear-gradient(45deg, #00b4d8, #48cae4);
+    color: white;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-comenzar:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 0 #0077b6;
+}
+</style>
+</head>
+
+<body>
+
+<div class="contenedor" id="card">
+
+<h1>Mundo Matemático🌍</h1>
+
+<div id="estado">Nivel 1 | Puntos: 0</div>
+
+<div id="contador">
+    <div class="correctas">✔ <span id="ok">0</span></div>
+    <div class="incorrectas">✖ <span id="bad">0</span></div>
+</div>
+
+<div id="pregunta">Presiona comenzar</div>
+
+<div class="opciones">
+    <button class="opcion" onmouseenter="hoverOpcion(0)" onclick="responder(0)">
+        A) <span id="o0"></span>
+    </button>
+    <button class="opcion" onmouseenter="hoverOpcion(1)" onclick="responder(1)">
+        B) <span id="o1"></span>
+    </button>
+    <button class="opcion" onmouseenter="hoverOpcion(2)" onclick="responder(2)">
+        C) <span id="o2"></span>
+    </button>
+    <button class="opcion" onmouseenter="hoverOpcion(3)" onclick="responder(3)">
+        D) <span id="o3"></span>
+    </button>
+</div>
+
+<button class="btn-comenzar" id="btnComenzar" onmouseenter="hoverComenzar()" onclick="comenzar()">🔊 Comenzar</button>
+
+</div>
+
+<script>
+let nivel = 1;
+let puntos = 0;
+let correctas = 0;
+let incorrectas = 0;
+let resultado;
+let opciones = [];
+
+/* VOZ */
+function hablar(texto) {
+    let voz = new SpeechSynthesisUtterance(texto);
+    voz.lang = "es-ES";
+    voz.rate = 1.05;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(voz);
+}
+
+/* SONIDO HOVER */
+const beep = new Audio("https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3");
+
+/* HOVER BOTONES OPCIONES */
+function hoverOpcion(i) {
+    beep.currentTime = 0;
+    beep.play();
+    hablar(`Opción ${String.fromCharCode(65+i)}. ${opciones[i]}`);
+}
+
+/* HOVER BOTÓN COMENZAR */
+function hoverComenzar() {
+    beep.currentTime = 0;
+    beep.play();
+    hablar("Botón comenzar");
+}
+
+/* COMENZAR */
+function comenzar() {
+    hablar("Vamos a jugar");
+    setTimeout(nuevaPregunta, 500);
+}
+
+/* NUEVA PREGUNTA */
+function nuevaPregunta() {
+    let a = Math.floor(Math.random()*10)+1;
+    let b = Math.floor(Math.random()*10)+1;
+    resultado = a + b;
+
+    pregunta.innerText = `¿Cuánto es ${a} + ${b}?`;
+    estado.innerText = `Nivel ${nivel} | Puntos: ${puntos}`;
+
+    generarOpciones();
+    hablar(pregunta.innerText);
+}
+
+/* GENERAR OPCIONES */
+function generarOpciones() {
+    opciones = [resultado];
+    while (opciones.length < 4) {
+        let falsa = resultado + Math.floor(Math.random()*6) - 3;
+        if (!opciones.includes(falsa) && falsa >= 0) opciones.push(falsa);
+    }
+
+    opciones.sort(() => Math.random() - 0.5);
+    opciones.forEach((v,i) => document.getElementById("o"+i).innerText = v);
+}
+
+/* RESPONDER */
+function responder(i) {
+    let botones = document.querySelectorAll(".opcion");
+
+    if (opciones[i] === resultado) {
+        puntos += 10;
+        correctas++;
+        ok.innerText = correctas;
+        botones[i].classList.add("correcto");
+        hablar("Excelente");
+    } else {
+        incorrectas++;
+        bad.innerText = incorrectas;
+        botones[i].classList.add("incorrecto");
+        hablar("Incorrecto");
+    }
+
+    setTimeout(() => {
+        botones.forEach(b => b.classList.remove("correcto","incorrecto"));
+        nuevaPregunta();
+    }, 900);
+}
+</script>
+
+</body>
+</html>

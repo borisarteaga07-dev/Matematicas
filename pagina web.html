@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Matemáticas Divertidas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root {
+    /* MODIFICA ESTE VALOR PARA CAMBIAR EL TAMAÑO DE LOS LOGOS */
+    --tamano-logo: 125px; 
+}
+
+body {
+    margin: 0;
+    font-family: 'Comic Sans MS', Arial;
+    /* FONDO CELESTE DEGRADADO CORREGIDO */
+    background: linear-gradient(to bottom, #ADD8E6, #87CEEB, #51d1f6);
+    background-attachment: fixed;
+    height: 100vh;
+}
+
+/* IMÁGENES DECORATIVAS */
+	.img-deco2 {
+    width: 300px;
+    margin: 10px;
+    border-radius: 30px; /* Corregido para que coincida con el estilo curvo */
+    
+    /* 1. Prepara la transición suave */
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer; /* Cambia el cursor a una mano para indicar que es interactivo */
+}
+
+/* 2. El efecto al pasar el puntero */
+.img-deco2:hover {
+    /* Mueve la imagen 15px hacia arriba */
+    transform: translateY(-15px);
+    
+    /* Añade una sombra para dar el efecto de profundidad/vuelo */
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+}
+
+
+.img-deco {
+    width: 200px;
+    margin: 10px;
+	border-radius: 30px;
+  /* 1. Prepara la transición suave */
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer; /* Cambia el cursor a una mano para indicar que es interactivo */
+}
+
+/* 2. El efecto al pasar el puntero */
+.img-deco:hover {
+    /* Mueve la imagen 15px hacia arriba */
+    transform: translateY(-15px);
+    
+    /* Añade una sombra para dar el efecto de profundidad/vuelo */
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+}
+
+
+/* LOGOS CONFIGURABLES */
+.logo {
+    position: fixed;
+    top: px;
+    width: var(--tamano-logo);
+    z-index: 1000;
+}
+.logo.izq { left: 10px; }
+.logo.der { right: 10px; }
+
+/* HEADER */
+header {
+    background: linear-gradient(to right, 135deg, #ff9a9e, #fad0c4, #fbc2eb, #a1c4fd);
+    color: white;
+    text-align: center;
+    padding: 15px;
+}
+
+nav {
+    background: #00c853;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+nav button {
+    background: #ffeb3b;
+    border: none;
+    margin: 6px;
+    padding: 12px 18px;
+    font-size: 16px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+nav button:hover {
+    background: #ff9800;
+    color: white;
+}
+
+section {
+    display: none;
+    background: white;
+    margin: 15px auto;
+    padding: 20px;
+    border-radius: 30px;
+    box-shadow: 0 10px 20px rgba(0,0,0,.4);
+    text-align: center;
+    max-width: 850px;
+}
+
+section.active { display: block; }
+
+/* --- DISEÑO DE LA SECCIÓN DE REPASO Y JUEGOS --- */
+.contenedor-juegos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    padding: 15px;
+}
+
+.tarjeta-juego {
+    background: #f9f9f9;
+    padding: 10px;
+    border-radius: 20px;
+    border: 3px solid #2979ff;
+    transition: transform 0.2s;
+}
+
+.tarjeta-juego:hover {
+    transform: translateY(-5px);
+}
+
+.img-juego {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 15px;
+    cursor: pointer;
+}
+
+.btn-abrir {
+    background: #ff5722;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 15px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* OPERACIONES Y OTROS */
+.operacion {
+    font-size: 40px;
+    margin: 15px;
+    background: #e3f2fd;
+    padding: 15px;
+    border-radius: 25px;
+    border: 4px dashed #2196f3;
+    display: inline-block;
+}
+
+input {
+    padding: 12px;
+    font-size: 22px;
+    width: 120px;
+    text-align: center;
+    border-radius: 20px;
+    border: 4px solid #00c853;
+}
+
+button.jugar {
+    background: #2979ff;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    font-size: 16px;
+    border-radius: 25px;
+    cursor: pointer;
+    margin: 6px;
+}
+
+.resultado { font-size: 22px; margin-top: 10px; font-weight: bold; }
+.puntaje { background: #fff3cd; padding: 10px; border-radius: 20px; font-size: 20px; }
+iframe { width: 100%; height: 230px; border-radius: 20px; margin: 10px 0; }
+</style>
+</head>
+
+<body>
+
+<img src="cole.png" class="logo izq">
+<img src="cole.png" class="logo der">
+
+<header>
+    <h1>Matemáticas Divertidas</h1>
+    <p>Unidad Educativa Fiscal “Provincia de Tungurahua”</p>
+    <img src="LOGO.jpg" class="img-deco2">
+</header>
+
+<nav>
+    <button onclick="mostrar('inicio')">🏠 Inicio</button>
+    <button onclick="mostrar('sumas')">➕ Sumas</button>
+    <button onclick="mostrar('restas')">➖ Restas</button>
+    <button onclick="mostrar('multiplicaciones')">✖ Multiplicación</button>
+    <button onclick="mostrar('videos1')">📺 Videos</button>
+    <button onclick="mostrar('videos2')">🎮Juegos</button>
+</nav>
+
+<section id="inicio" class="active">
+    <h2>👋🏻Bienvenidos👋🏻</h2>
+    <img src="logo bienvenida.jpg" class="img-deco">
+    <img src="logo bienvenida2.jpg" class="img-deco">
+    <p>Aprende matemáticas jugando, escuchando y viendo videos 🌟</p>
+</section>
+
+<section id="sumas">
+    <h2>➕ SUMAS</h2>
+    <img src="sum.png" class="img-deco">
+    <div class="puntaje">⭐ Puntaje: <span id="pSuma">0</span></div>
+    <div class="operacion" id="opSuma"></div><br>
+    <input type="number" id="resSuma" onkeydown="enter(event,'suma')"><br>
+    <button class="jugar" onclick="verificarSuma()">Comprobar</button>
+    <div class="resultado" id="msgSuma"></div>
+</section>
+
+<section id="restas">
+    <h2>➖ RESTAS</h2>
+    <img src="resta.png" class="img-deco">
+    <div class="puntaje">⭐ Puntaje: <span id="pResta">0</span></div>
+    <div class="operacion" id="opResta"></div><br>
+    <input type="number" id="resResta" onkeydown="enter(event,'resta')"><br>
+    <button class="jugar" onclick="verificarResta()">Comprobar</button>
+    <div class="resultado" id="msgResta"></div>
+</section>
+
+<section id="multiplicaciones">
+    <h2>✖ MULTIPLICACIÓN</h2>
+    <img src="multi.png" class="img-deco">
+    <div class="puntaje">⭐ Puntaje: <span id="pMulti">0</span></div>
+    <div class="operacion" id="opMulti"></div><br>
+    <input type="number" id="resMulti" onkeydown="enter(event,'multi')"><br>
+    <button class="jugar" onclick="verificarMulti()">Comprobar</button>
+    <div class="resultado" id="msgMulti"></div>
+</section>
+
+<section id="videos1">
+    <h2>📺 VIDEOS</h2>
+    <img src="video.jpg" class="img-deco">
+    <h2>SUMA</h2>
+    <iframe src="sum.mp4"></iframe>
+    <h2>RESTA</h2>
+    <iframe src="resta.mp4"></iframe>
+	<h2>MULTIPLICACIÓN</h2>
+    <iframe src="multi.mp4"></iframe>
+</section>
+
+<section id="videos2">
+    <h2>Juegos🎮</h2>
+    <img src="Cretimak.jpg" class="img-deco">
+    
+    <div class="contenedor-juegos">
+        <div class="tarjeta-juego">
+            <a href="mundo matematico.html" target="_blank"><img src="juego 1.jpg" class="img-juego"></a>
+            <p>Mundo Matemático🌍</p>
+            <a href="mundo matematico.html" target="_blank" class="btn-abrir">Jugar</a>
+        </div>
+        <div class="tarjeta-juego">
+            <a href="trivia.html" target="_blank"><img src="trivia.jpg" class="img-juego"></a>
+            <p>Trivia Matemática🧩</p>
+            <a href="trivia.html" target="_blank" class="btn-abrir">Jugar</a>
+        </div>
+        <div class="tarjeta-juego">
+            <a href="aventura matematica.html" target="_blank"><img src="final2.jpg" class="img-juego"></a>
+            <p>Aventura Matemática 🌳</p>
+            <a href="aventura matematica.html" target="_blank" class="btn-abrir">Jugar</a>
+        </div>
+    </div>
+</section>
+
+<script>
+let a,b,pSuma=0,pResta=0,pMulti=0;
+const ok=new Audio("https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg");
+const no=new Audio("https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg");
+
+function hablar(texto){
+    let voz=new SpeechSynthesisUtterance(texto);
+    voz.lang="es-ES"; voz.rate=0.9;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(voz);
+}
+
+function mostrar(id){
+    document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    iniciar(id);
+}
+
+function rand(){ return Math.floor(Math.random()*10)+1; }
+
+function iniciar(seccion){
+    if(seccion==="sumas") nuevaSuma();
+    if(seccion==="restas") nuevaResta();
+    if(seccion==="multiplicaciones") nuevaMulti();
+}
+
+function nuevaSuma(){
+    a=rand(); b=rand();
+    document.getElementById('opSuma').innerHTML=`${a} + ${b}`;
+    document.getElementById('resSuma').value="";
+    document.getElementById('msgSuma').innerHTML="";
+    hablar(`¿Cuánto es ${a} más ${b}?`);
+}
+
+function verificarSuma(){
+    if(document.getElementById('resSuma').value == a+b){
+        ok.play(); hablar("Muy bien");
+        document.getElementById('msgSuma').innerHTML="✅ ¡Correcto!";
+        pSuma++; document.getElementById('pSuma').innerText = pSuma;
+        setTimeout(nuevaSuma,800);
+    }else{
+        no.play(); hablar("Intenta otra vez");
+        document.getElementById('msgSuma').innerHTML="❌ Intenta otra vez";
+    }
+}
+
+function nuevaResta(){
+    a=rand(); b=Math.floor(Math.random()*a)+1;
+    document.getElementById('opResta').innerHTML=`${a} - ${b}`;
+    document.getElementById('resResta').value="";
+    document.getElementById('msgResta').innerHTML="";
+    hablar(`¿Cuánto es ${a} menos ${b}?`);
+}
+
+function verificarResta(){
+    if(document.getElementById('resResta').value == a-b){
+        ok.play(); hablar("Muy bien");
+        document.getElementById('msgResta').innerHTML="✅ ¡Correcto!";
+        pResta++; document.getElementById('pResta').innerText = pResta;
+        setTimeout(nuevaResta,800);
+    }else{
+        no.play(); hablar("Intenta otra vez");
+        document.getElementById('msgResta').innerHTML="❌ Intenta otra vez";
+    }
+}
+
+function nuevaMulti(){
+    a=rand(); b=rand();
+    document.getElementById('opMulti').innerHTML=`${a} × ${b}`;
+    document.getElementById('resMulti').value="";
+    document.getElementById('msgMulti').innerHTML="";
+    hablar(`¿Cuánto es ${a} por ${b}?`);
+}
+
+function verificarMulti(){
+    if(document.getElementById('resMulti').value == a*b){
+        ok.play(); hablar("Muy bien");
+        document.getElementById('msgMulti').innerHTML="✅ ¡Correcto!";
+        pMulti++; document.getElementById('pMulti').innerText = pMulti;
+        setTimeout(nuevaMulti,800);
+    }else{
+        no.play(); hablar("Intenta otra vez");
+        document.getElementById('msgMulti').innerHTML="❌ Intenta otra vez";
+    }
+}
+
+function enter(e,t){
+    if(e.key==="Enter"){
+        if(t==="suma") verificarSuma();
+        if(t==="resta") verificarResta();
+        if(t==="multi") verificarMulti();
+    }
+}
+</script>
+
+</body>
+</html>

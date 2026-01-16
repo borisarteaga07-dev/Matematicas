@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Trivia Matemática Infantil</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    font-family:'Comic Sans MS', Arial;
+    background: linear-gradient(135deg,#a1c4fd,#fad0c4,#a1c4fd,#fad0c4,#a1c4fd);
+    text-align:center;
+}
+
+.container{
+    max-width:720px;
+    margin:30px auto;
+    background:white;
+    padding:25px;
+    border-radius:25px;
+    box-shadow:0 0 20px rgba(0,0,0,0.3);
+}
+
+h1{color:#ff5722;}
+
+#question{
+    font-size:1.5em;
+    margin:20px 0;
+}
+
+.option{
+    background:#4caf50;
+    color:white;
+    padding:15px;
+    margin:12px 0;
+    border-radius:15px;
+    font-size:1.2em;
+    cursor:pointer;
+}
+
+.option:hover{
+    background:#2e7d32;
+    transform:scale(1.05);
+}
+
+#score, #best{
+    font-size:1.2em;
+    margin-top:10px;
+}
+
+button{
+    background:#ff9800;
+    border:none;
+    padding:12px 25px;
+    font-size:1.1em;
+    border-radius:20px;
+    cursor:pointer;
+    color:white;
+    margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🧮 Trivia Matemática Divertida</h1>
+
+    <button onclick="startGame()">▶️ Empezar Juego</button>
+
+    <div id="question"></div>
+    <div id="options"></div>
+
+    <div id="score">Puntaje: 0</div>
+    <div id="best">🏆 Mejor puntaje: 0</div>
+</div>
+
+<script>
+let index = 0;
+let score = 0;
+let totalQuestions = 10;
+let currentQuestion;
+let audioEnabled = false;
+let readingQuestion = false; // 🔒 BLOQUEO DE OPCIONES
+
+let bestScore = localStorage.getItem("mejorPuntaje") || 0;
+document.getElementById("best").innerText = "🏆 Mejor puntaje: " + bestScore;
+
+// 🔊 FUNCIÓN DE VOZ CONTROLADA
+function speak(text, onEnd=null){
+    if(!audioEnabled) return;
+    speechSynthesis.cancel();
+    const msg = new SpeechSynthesisUtterance(text);
+    msg.lang = "es-ES";
+    msg.rate = 0.9;
+    msg.onend = () => {
+        if(onEnd) onEnd();
+    };
+    speechSynthesis.speak(msg);
+}
+
+function random(min,max){
+    return Math.floor(Math.random()*(max-min+1))+min;
+}
+
+// ---------- GENERADOR DE PREGUNTAS ----------
+function generateQuestion(){
+    let type = random(1,5);
+    let q = {};
+    let correct;
+
+    if(type===1){
+        let a=random(1,10), b=random(1,10);
+        correct=a+b;
+        q.q=`¿Cuánto es ${a} más ${b}?`;
+    }
+
+    if(type===2){
+        let a=random(5,15), b=random(1,a);
+        correct=a-b;
+        q.q=`¿Cuánto es ${a} menos ${b}?`;
+    }
+
+    if(type===3){
+        let a=random(1,5), b=random(1,5);
+        correct=a*b;
+        q.q=`¿Cuánto es ${a} por ${b}?`;
+    }
+
+    if(type===4){
+        let a=random(2,6);
+        correct=a;
+        q.q=`Si hay ${a} niños y cada uno tiene un lápiz, ¿cuántos lápices hay?`;
+    }
+
+    if(type===5){
+        const concepts = [
+            {q:"¿Cuál número es mayor?", o:["5","9","3"], a:1},
+            {q:"¿Qué figura tiene tres lados?", o:["Cuadrado","Triángulo","Círculo"], a:1},
+            {q:"¿Cuál número es par?", o:["3","7","4"], a:2},
+            {q:"¿Cuántos lados tiene un cuadrado?", o:["3","4","5"], a:1}
+        ];
+        return concepts[random(0,concepts.length-1)];
+    }
+
+    let options=[correct];
+    while(options.length<3){
+        let w=correct+random(-3,3);
+        if(w>=0 && !options.includes(w)) options.push(w);
+    }
+
+    options.sort(()=>Math.random()-0.5);
+    q.o=options;
+    q.a=options.indexOf(correct);
+    return q;
+}
+
+// ---------- JUEGO ----------
+function startGame(){
+    audioEnabled = true;
+    index=0;
+    score=0;
+    document.getElementById("score").innerText="Puntaje: 0";
+    loadQuestion();
+}
+
+function loadQuestion(){
+    if(index>=totalQuestions){
+        endGame();
+        return;
+    }
+
+    currentQuestion=generateQuestion();
+    document.getElementById("question").innerText=currentQuestion.q;
+
+    readingQuestion = true; // 🔒 bloquea opciones
+    speak(currentQuestion.q, ()=> readingQuestion = false);
+
+    let optionsDiv=document.getElementById("options");
+    optionsDiv.innerHTML="";
+
+    currentQuestion.o.forEach((opt,i)=>{
+        let d=document.createElement("div");
+        d.className="option";
+        d.innerText=opt;
+
+        // 🔊 SOLO LEE SI LA PREGUNTA YA TERMINÓ
+        d.onmouseenter = () => {
+            if(!readingQuestion) speak(opt);
+        };
+
+        d.onclick=()=>checkAnswer(i);
+        optionsDiv.appendChild(d);
+    });
+}
+
+function checkAnswer(i){
+    if(i===currentQuestion.a){
+        score++;
+        speak("Correcto");
+    }else{
+        speak("Incorrecto");
+    }
+
+    document.getElementById("score").innerText="Puntaje: "+score;
+    index++;
+    setTimeout(loadQuestion,1000);
+}
+
+function endGame(){
+    document.getElementById("question").innerText="🎉 ¡Juego terminado! 🎉";
+    document.getElementById("options").innerHTML="";
+    speak("Tu puntaje final es "+score);
+
+    if(score>bestScore){
+        localStorage.setItem("mejorPuntaje",score);
+        document.getElementById("best").innerText="🏆 Mejor puntaje: "+score;
+        speak("Nuevo récord");
+    }
+}
+</script>
+
+</body>
+</html>

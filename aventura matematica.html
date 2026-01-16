@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Aventura Matemática</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{
+    margin:0;
+    font-family:'Comic Sans MS', Arial, sans-serif;
+    background: linear-gradient(135deg,#ffecd2,#fcb69f,#a1c4fd,#c2e9fb);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+#juego{
+    background:#ffffffdd;
+    width:95%;
+    max-width:500px;
+    border-radius:20px;
+    padding:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+    text-align:center;
+}
+
+h1{
+    color:#ff5722;
+    margin-bottom:10px;
+}
+
+#nivel{
+    font-size:18px;
+    color:#3f51b5;
+    margin-bottom:10px;
+}
+
+#pregunta{
+    font-size:28px;
+    margin:20px 0;
+    color:#333;
+}
+
+input{
+    font-size:22px;
+    padding:10px;
+    width:120px;
+    text-align:center;
+    border-radius:10px;
+    border:2px solid #4caf50;
+}
+
+button{
+    margin-top:15px;
+    padding:12px 20px;
+    font-size:18px;
+    border:none;
+    border-radius:15px;
+    background:#4caf50;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{ background:#43a047; }
+
+#mensaje{
+    margin-top:15px;
+    font-size:20px;
+    min-height:28px;
+}
+
+#puntaje{
+    margin-top:10px;
+    font-size:18px;
+    color:#000;
+}
+
+.estrellas{
+    font-size:26px;
+    margin-top:10px;
+}
+
+img{
+    width:70px;
+    margin:5px;
+}
+
+@media(max-width:480px){
+    #pregunta{ font-size:24px; }
+}
+</style>
+</head>
+<body>
+
+<div id="juego">
+    <button onclick="activarVoz()" style="background:#ff9800;margin-bottom:10px;">🔊 Activar voz</button>
+    <h1>🌟 Aventura Matemática 🌟</h1>
+    <div id="nivel">Nivel: 1</div>
+
+    <div class="estrellas">⭐ ⭐ ⭐</div>
+
+    <img src="estre.png">
+    <img src="vac.png">
+
+    <div id="pregunta">¿Cuánto es 1 + 1?</div>
+
+    <input type="number" id="respuesta" placeholder="Tu respuesta">
+    <br>
+    <button onclick="verificar()">Responder</button>
+
+    <div id="mensaje"></div>
+    <div id="puntaje">Puntaje: 0</div>
+</div>
+
+<script>
+// Voz (Texto a Voz)
+const voz = window.speechSynthesis;
+let vozHabilitada = false;
+
+function hablar(texto){
+    if(!vozHabilitada) return;
+    voz.cancel();
+    const mensajeVoz = new SpeechSynthesisUtterance(texto);
+    mensajeVoz.lang = 'es-ES';
+    mensajeVoz.rate = 0.9;
+    mensajeVoz.pitch = 1.1;
+    voz.speak(mensajeVoz);
+}
+
+let puntaje = 0;
+let nivel = 1;
+let correcta = 0;
+
+let num1, num2, operador, resultado;
+
+function nuevaPregunta(){
+    let max;
+    if(nivel === 1) max = 10;
+    else if(nivel === 2) max = 20;
+    else max = 50;
+
+    num1 = Math.floor(Math.random()*max)+1;
+    num2 = Math.floor(Math.random()*max)+1;
+
+    const ops = ['+','-','×'];
+    operador = ops[Math.floor(Math.random()*ops.length)];
+
+    if(operador === '+') resultado = num1 + num2;
+    if(operador === '-') resultado = num1 - num2;
+    if(operador === '×') resultado = num1 * num2;
+
+    document.getElementById('pregunta').innerHTML = `¿Cuánto es ${num1} ${operador} ${num2}?`;
+    hablar(`¿Cuánto es ${num1} ${operador === '×' ? 'por' : operador} ${num2}?`);
+    document.getElementById('respuesta').value = '';
+    document.getElementById('respuesta').focus();
+}
+
+function verificar(){
+    const r = Number(document.getElementById('respuesta').value);
+    const mensaje = document.getElementById('mensaje');
+
+    if(r === resultado){
+        hablar('Muy bien, respuesta correcta');
+        mensaje.style.color = 'green';
+        mensaje.innerHTML = '🎉 ¡Muy bien!';
+        puntaje += 10;
+        correcta++;
+    }else{
+        mensaje.style.color = 'red';
+        mensaje.innerHTML = '❌ Inténtalo otra vez';
+        hablar('Inténtalo otra vez');
+        puntaje -= 5;
+    }
+
+    if(correcta === 5){
+        nivel++;
+        correcta = 0;
+        mensaje.innerHTML = '🚀 ¡Subiste de nivel!';
+        hablar('Excelente, subiste de nivel');
+        document.getElementById('nivel').innerHTML = 'Nivel: ' + nivel;
+    }
+
+    document.getElementById('puntaje').innerHTML = 'Puntaje: ' + puntaje;
+    setTimeout(nuevaPregunta, 1200);
+}
+
+// Enter para responder
+document.getElementById('respuesta').addEventListener('keyup', function(e){
+    if(e.key === 'Enter') verificar();
+});
+
+nuevaPregunta();
+
+function activarVoz(){
+    vozHabilitada = true;
+    hablar('La voz está activada. Vamos a jugar matemáticas');
+}
+</script>
+
+</body>
+</html>
